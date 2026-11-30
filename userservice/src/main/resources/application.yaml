@@ -1,5 +1,30 @@
+server:
+  port: 8081
+
 spring:
   application:
     name: user-service
   config:
     import: optional:configserver:http://localhost:8888
+  datasource:
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/fitness-ms-user}
+    username: ${SPRING_DATASOURCE_USERNAME:postgres}
+    password: ${SPRING_DATASOURCE_PASSWORD:root}
+  jpa:
+    hibernate:
+      ddl-auto: update
+    properties:
+      hibernate:
+        dialect: org.hibernate.dialect.PostgreSQLDialect
+
+keycloak:
+  server-url: ${KEYCLOAK_SERVER_URL:http://localhost:8181}
+  realm: ${KEYCLOAK_REALM:fitness-app}
+  client-id: ${KEYCLOAK_CLIENT_ID:oauth2-pkce-client}
+  client-secret: ${KEYCLOAK_CLIENT_SECRET:}
+
+admin:
+  default-email: ${DEFAULT_ADMIN_EMAIL:admin@fitness.com}
+  default-password: ${DEFAULT_ADMIN_PASSWORD:Admin@12345}
+  first-name: System
+  last-name: Admin

@@ -4,6 +4,7 @@ import com.fitness.userservice.enums.UserRole;
 import jakarta.persistence.*;
 import lombok.Data;
 import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
 
 import java.time.LocalDateTime;
 
@@ -20,15 +21,32 @@ public class User {
 
     @Column(unique = true)
     private String email;
-    @Column(nullable = false)
+
+    @Column(nullable = true)
     private String password;
 
     private String firstName;
     private String lastName;
+
+    @Column(name = "auth_provider")
+    private String authProvider = "LOCAL";   // LOCAL or GOOGLE
+
     @Enumerated(EnumType.STRING)
-    private UserRole role=UserRole.USER;
+    private UserRole role = UserRole.USER;
+
     @CreationTimestamp
     private LocalDateTime createdAt;
-    @CreationTimestamp
+
+    @UpdateTimestamp
     private LocalDateTime updatedAt;
+
+    @PrePersist
+    public void prePersist() {
+        if (authProvider == null) {
+            authProvider = "LOCAL";
+        }
+        if (role == null) {
+            role = UserRole.USER;
+        }
+    }
 }
