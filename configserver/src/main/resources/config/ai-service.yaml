@@ -1,10 +1,11 @@
 spring:
   data:
     mongodb:
-      uri: mongodb://localhost:27017/
-      database: airecommendationfitness
+      uri: ${SPRING_DATA_MONGODB_URI:mongodb://localhost:27017/}
+      database: ${SPRING_DATA_MONGODB_DATABASE:airecommendationfitness}
 
   kafka:
+    bootstrap-servers: ${SPRING_KAFKA_BOOTSTRAP_SERVERS:localhost:9092}
     consumer:
       group-id: new-activity-processor-group
       key-deserializer: org.apache.kafka.common.serialization.StringDeserializer
@@ -17,7 +18,7 @@ spring:
 
 kafka:
   topic:
-    name: new-activity-events
+    name: ${KAFKA_TOPIC_NAME:new-activity-events}
 
 server:
   port: 8083
@@ -25,11 +26,11 @@ server:
 eureka:
   client:
     service-url:
-      defaultZone: http://localhost:8761/eureka/
+      defaultZone: ${EUREKA_CLIENT_SERVICEURL_DEFAULTZONE:http://localhost:8761/eureka/}
     register-with-eureka: true
     fetch-registry: true
   instance:
-    hostname: localhost
+    hostname: ${EUREKA_INSTANCE_HOSTNAME:localhost}
     prefer-ip-address: true
 
 gemini:

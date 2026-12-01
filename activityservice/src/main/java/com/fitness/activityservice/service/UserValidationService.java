@@ -14,13 +14,21 @@ public class UserValidationService {
 
     private final WebClient userServiceWebClient;
 
-    public Boolean validateUser(@PathVariable String id){
-        try {
-            log.info("calling user service for id {}",id);
-            return userServiceWebClient.get().uri("/api/users/validate/{id}",id).retrieve().bodyToMono(Boolean.class).block();
-        }catch (WebClientResponseException ex){
-            ex.printStackTrace();
+    public Boolean validateUser(String id){
+        if (id == null || id.isBlank()) {
+            return false;
         }
-        return false;
+        try {
+            log.info("calling user service for id {}", id);
+            Boolean result = userServiceWebClient.get()
+                    .uri("/api/users/validate/{id}", id)
+                    .retrieve()
+                    .bodyToMono(Boolean.class)
+                    .block();
+            return Boolean.TRUE.equals(result);
+        } catch (Exception ex) {
+            log.warn("Failed to validate user id {} with user-service: {}", id, ex.getMessage());
+            return false;
+        }
     }
 }

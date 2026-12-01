@@ -26,13 +26,15 @@ public class SecurityConfig {
                 .authorizeExchange(exchange -> exchange
                         // Permit preflight CORS OPTIONS requests
                         .pathMatchers(HttpMethod.OPTIONS).permitAll()
-                        // Public Authentication APIs
+                        // Public Authentication & Health APIs
                         .pathMatchers(
                                 "/api/users/register",
                                 "/api/users/login",
                                 "/api/users/admin/login",
                                 "/api/users/google",
-                                "/api/users/refresh"
+                                "/api/users/refresh",
+                                "/actuator/health",
+                                "/actuator/info"
                         ).permitAll()
                         // Everything else requires valid JWT Bearer token
                         .anyExchange().authenticated())

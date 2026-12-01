@@ -38,6 +38,14 @@ public class DatabaseSchemaMigration {
                     "ALTER TABLE users ALTER COLUMN password DROP NOT NULL;"
             );
 
+            // 4. Ensure role check constraint includes SUPER_ADMIN
+            statement.execute(
+                    "ALTER TABLE users DROP CONSTRAINT IF EXISTS users_role_check;"
+            );
+            statement.execute(
+                    "ALTER TABLE users ADD CONSTRAINT users_role_check CHECK (role IN ('USER', 'ADMIN', 'SUPER_ADMIN'));"
+            );
+
             log.info("Database schema migration completed successfully.");
         } catch (Exception e) {
             log.warn("Database schema migration note (will be handled by Hibernate if table not yet created): {}", e.getMessage());

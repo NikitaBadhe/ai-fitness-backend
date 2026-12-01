@@ -1,8 +1,8 @@
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5432/fitness-ms-user
-    username: postgres
-    password: root
+    url: ${SPRING_DATASOURCE_URL:jdbc:postgresql://localhost:5432/fitness-ms-user}
+    username: ${SPRING_DATASOURCE_USERNAME:postgres}
+    password: ${SPRING_DATASOURCE_PASSWORD:root}
 
   jpa:
     hibernate:
@@ -12,11 +12,11 @@ spring:
 eureka:
   client:
     service-url:
-      defaultZone: http://localhost:8761/eureka/
+      defaultZone: ${EUREKA_CLIENT_SERVICEURL_DEFAULTZONE:http://localhost:8761/eureka/}
     register-with-eureka: true
     fetch-registry: true
   instance:
-    hostname: localhost
+    hostname: ${EUREKA_INSTANCE_HOSTNAME:localhost}
     prefer-ip-address: true
 
 server:
@@ -24,10 +24,14 @@ server:
 
 # Keycloak configuration
 keycloak:
-  server-url: http://localhost:8181
-  realm: fitness-app
+  server-url: ${KEYCLOAK_SERVER_URL:http://localhost:8181}
+  realm: ${KEYCLOAK_REALM:fitness-app}
   client-id: ${KEYCLOAK_CLIENT_ID:oauth2-pkce-client}
   client-secret: ${KEYCLOAK_CLIENT_SECRET:}
+  admin-realm: ${KEYCLOAK_ADMIN_REALM:master}
+  admin-client-id: ${KEYCLOAK_ADMIN_CLIENT_ID:admin-cli}
+  admin-username: ${KEYCLOAK_ADMIN_USERNAME:admin}
+  admin-password: ${KEYCLOAK_ADMIN_PASSWORD:admin}
 
 # Default Admin configuration for seeding
 admin:

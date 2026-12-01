@@ -43,6 +43,10 @@ public class ActivityController {
 
     // ─── Admin Tracking Endpoints ───────────────────────────────────────
 
+    private boolean isAdmin(String role) {
+        return "ADMIN".equalsIgnoreCase(role) || "SUPER_ADMIN".equalsIgnoreCase(role);
+    }
+
     /**
      * Admin tracks all activities across all users (with optional filters).
      */
@@ -51,7 +55,7 @@ public class ActivityController {
             @RequestParam(required = false) String type,
             @RequestParam(required = false) String userId,
             @RequestHeader(value = "X-User-Role", required = false) String role) {
-        if (!"ADMIN".equalsIgnoreCase(role)) {
+        if (!isAdmin(role)) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
                     .body(Map.of("error", "Access denied: Only ADMIN can track all user activities"));
         }
@@ -65,7 +69,7 @@ public class ActivityController {
     public ResponseEntity<?> getUserActivitiesForAdmin(
             @PathVariable String userId,
             @RequestHeader(value = "X-User-Role", required = false) String role) {
-        if (!"ADMIN".equalsIgnoreCase(role)) {
+        if (!isAdmin(role)) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
                     .body(Map.of("error", "Access denied: Only ADMIN can track user activities"));
         }
@@ -78,7 +82,7 @@ public class ActivityController {
     @GetMapping("/admin/stats")
     public ResponseEntity<?> getAdminStats(
             @RequestHeader(value = "X-User-Role", required = false) String role) {
-        if (!"ADMIN".equalsIgnoreCase(role)) {
+        if (!isAdmin(role)) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
                     .body(Map.of("error", "Access denied: Only ADMIN can view activity stats"));
         }
@@ -92,7 +96,7 @@ public class ActivityController {
     @GetMapping("/admin/users-summary")
     public ResponseEntity<?> getAllUsersActivitySummaries(
             @RequestHeader(value = "X-User-Role", required = false) String role) {
-        if (!"ADMIN".equalsIgnoreCase(role)) {
+        if (!isAdmin(role)) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
                     .body(Map.of("error", "Access denied: Only ADMIN can view users activity summaries"));
         }
@@ -107,7 +111,7 @@ public class ActivityController {
     public ResponseEntity<?> getUserActivitySummary(
             @PathVariable String userId,
             @RequestHeader(value = "X-User-Role", required = false) String role) {
-        if (!"ADMIN".equalsIgnoreCase(role)) {
+        if (!isAdmin(role)) {
             return ResponseEntity.status(HttpStatus.FORBIDDEN)
                     .body(Map.of("error", "Access denied: Only ADMIN can view user activity stats"));
         }

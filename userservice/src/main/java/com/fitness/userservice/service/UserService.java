@@ -7,6 +7,7 @@ import com.fitness.userservice.model.User;
 import com.fitness.userservice.repository.UserRepo;
 import lombok.AllArgsConstructor;
 import lombok.extern.slf4j.Slf4j;
+import org.keycloak.representations.idm.UserRepresentation;
 import org.springframework.stereotype.Service;
 
 import java.util.List;
@@ -99,7 +100,35 @@ public class UserService {
     }
 
     public Boolean existUserByKeycloakId(String id) {
-        return userRepo.existsByKeycloakId(id);
+        if (id == null || id.isBlank()) {
+            return false;
+        }
+        if (userRepo.existsByKeycloakId(id)) {
+            return true;
+        }
+        if (userRepo.existsById(id)) {
+            return true;
+        }
+
+        // Fallback: check Keycloak directly and auto-heal stale keycloakId in local DB
+        try {
+            UserRepresentation rep = authService.getKeycloakUserById(id);
+            if (rep != null) {
+                if (rep.getEmail() != null) {
+                    User localUser = userRepo.findByEmail(rep.getEmail());
+                    if (localUser != null) {
+                        localUser.setKeycloakId(id);
+                        userRepo.save(localUser);
+                        log.info("Auto-synced stale keycloakId for user {} to {}", rep.getEmail(), id);
+                    }
+                }
+                return true;
+            }
+        } catch (Exception ex) {
+            log.warn("Keycloak validation fallback check for id {}: {}", id, ex.getMessage());
+        }
+
+        return false;
     }
 
     public UserResponse mapToResponse(User user) {

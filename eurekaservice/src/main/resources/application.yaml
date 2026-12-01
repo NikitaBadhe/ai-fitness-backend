@@ -8,7 +8,7 @@ eureka:
       register-with-eureka: false
       fetch-registry: false
   instance:
-    hostname: localhost
+    hostname: ${EUREKA_INSTANCE_HOSTNAME:localhost}
 
 server:
   port: 8761

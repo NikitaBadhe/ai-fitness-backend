@@ -256,9 +256,10 @@ public class AuthService {
                 log.info("Created super admin user in Keycloak with id: {}", keycloakId);
             }
 
-            // Ensure ADMIN role in Keycloak
+            // Ensure ADMIN and SUPER_ADMIN roles in Keycloak
             if (keycloakId != null) {
                 assignKeycloakRealmRole(keycloakId, UserRole.ADMIN.name());
+                assignKeycloakRealmRole(keycloakId, UserRole.SUPER_ADMIN.name());
             }
         } catch (Exception e) {
             log.warn("Keycloak admin sync note: {}", e.getMessage());
@@ -417,7 +418,8 @@ public class AuthService {
         user = userRepo.save(user);
         log.info("New Google user registered successfully in local DB: {}", email);
     } else {
-        if (keycloakId != null && user.getKeycloakId() == null) {
+        if (keycloakId != null && (user.getKeycloakId() == null || !keycloakId.equals(user.getKeycloakId()))) {
+            log.info("Updating keycloakId for user {} from {} to {}", email, user.getKeycloakId(), keycloakId);
             user.setKeycloakId(keycloakId);
         }
         if (user.getAuthProvider() == null) {
@@ -648,6 +650,7 @@ private AuthResponse getKeycloakTokens(String email, String password,
     MultiValueMap<String, String> form = new LinkedMultiValueMap<>();
     form.add("grant_type", "password");
     form.add("client_id", clientId);
+    form.add("scope", "openid profile email");
     form.add("username", email);
     form.add("password", password);
     if (clientSecret != null && !clientSecret.isBlank()) {
@@ -721,9 +724,11 @@ private User syncUserFromKeycloak(String email, String accessToken) {
         try {
             List<RoleRepresentation> roles = keycloak.realm(realm).users().get(keycloakId).roles().realmLevel().listAll();
             for (RoleRepresentation r : roles) {
-                if ("ADMIN".equalsIgnoreCase(r.getName())) {
-                    role = UserRole.ADMIN;
+                if ("SUPER_ADMIN".equalsIgnoreCase(r.getName())) {
+                    role = UserRole.SUPER_ADMIN;
                     break;
+                } else if ("ADMIN".equalsIgnoreCase(r.getName())) {
+                    role = UserRole.ADMIN;
                 }
             }
         } catch (Exception e) {
@@ -831,5 +836,16 @@ private String parseErrorMessage(HttpStatusCodeException e) {
         return "Invalid email or password";
     }
     return "Authentication request failed (" + e.getStatusCode() + ")";
+}
+
+public UserRepresentation getKeycloakUserById(String keycloakId) {
+    if (keycloakId == null || keycloakId.isBlank()) {
+        return null;
+    }
+    try {
+        return keycloak.realm(realm).users().get(keycloakId).toRepresentation();
+    } catch (Exception ex) {
+        return null;
+    }
 }
 }
